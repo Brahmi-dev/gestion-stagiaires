@@ -22,6 +22,15 @@
     </div>
 
     <div class="field">
+    <label class="field-label">Statut</label>
+    <select name="statut" class="field-input">
+        <option value="en_attente" {{ old('statut', $stagiaire->statut ?? 'en_attente') == 'en_attente' ? 'selected' : '' }}>En attente</option>
+        <option value="accepte"    {{ old('statut', $stagiaire->statut ?? '') == 'accepte'    ? 'selected' : '' }}>Accepté</option>
+        <option value="refuse"     {{ old('statut', $stagiaire->statut ?? '') == 'refuse'     ? 'selected' : '' }}>Refusé</option>
+    </select>
+</div>
+
+    <div class="field">
         <label class="field-label">CIN </label>
         <input type="text" name="cin" maxlength="15" class="field-input {{ $errors->has('cin') ? 'error' : '' }}"
                value="{{ old('cin', $stagiaire->cin ?? '') }}" placeholder="F747474" required>
@@ -30,14 +39,13 @@
 
     <div class="field">
         <label class="field-label">Niveau </label>
-        <select name="niveau" maxlength="25" class="field-input" required>
-            @foreach($niveaux as $val => $label)
-                <option value="{{ $val }}"
-                    {{ old('niveau', $stagiaire->niveau ?? 'technicien_specialise') === $val ? 'selected' : '' }}>
-                    {{ $label }}
-                </option>
-            @endforeach
-        </select>
+        <select name="niveau" id="niveau" class="...">
+    <option value="technicien_specialise" {{ old('niveau', $stagiaire->niveau ?? '') == 'technicien_specialise' ? 'selected' : '' }}>Technicien Spécialisé</option>
+    <option value="licence"              {{ old('niveau', $stagiaire->niveau ?? '') == 'licence'              ? 'selected' : '' }}>Licence</option>
+    <option value="master"               {{ old('niveau', $stagiaire->niveau ?? '') == 'master'               ? 'selected' : '' }}>Master</option>
+    <option value="ingenieur"            {{ old('niveau', $stagiaire->niveau ?? '') == 'ingenieur'            ? 'selected' : '' }}>Ingénieur</option>
+    <option value="doctorat"             {{ old('niveau', $stagiaire->niveau ?? '') == 'doctorat'             ? 'selected' : '' }}>Doctorat</option>
+</select>
         @error('niveau') <span class="field-error">⚠ {{ $message }}</span> @enderror
     </div>
 

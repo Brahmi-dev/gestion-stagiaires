@@ -1,4 +1,5 @@
 <?php
+
 // ============================================================
 // CONTROLLER : AuthController
 // app/Http/Controllers/AuthController.php
@@ -6,9 +7,9 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -21,13 +22,14 @@ class AuthController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email'    => 'required|email',
+            'email' => 'required|email',
             'password' => 'required',
         ]);
 
         // Auth::attempt() vérifie email + mot de passe
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate(); // sécurité : renouvelle l'ID session
+
             return redirect()->intended(route('dashboard'));
         }
 
@@ -42,6 +44,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('login');
     }
 }

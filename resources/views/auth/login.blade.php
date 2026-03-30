@@ -31,6 +31,7 @@
             <div class="field">
                 <label class="field-label">Mot de passe</label>
                 <input type="password" name="password" class="field-input" placeholder="••••••••" required>
+                
             </div>
 
             <div class="field-check">

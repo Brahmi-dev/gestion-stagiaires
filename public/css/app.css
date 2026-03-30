@@ -44,8 +44,8 @@ body {
 }
 .navbar-brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
 .brand-icon   { font-size: 22px; }
-.brand-title  { font-size: 15px; font-weight: 700; }
-.brand-sub    { font-size: 10px; color: rgba(255,255,255,.4); letter-spacing: 1px; }
+.brand-title  { font-size: 15px; font-weight: 700; color: white;}
+.brand-sub    { font-size: 10px; color: rgba(255, 255, 255, 0.811); letter-spacing: 1px; }
 
 .navbar-links { display: flex; gap: 4px; }
 .navbar-links a {
@@ -231,3 +231,83 @@ body.login-page {
 .login-sub   { font-size: 12px; color: rgba(255,255,255,.4); }
 .login-body  { background: white; padding: 28px; }
 .login-hint  { margin-top: 16px; font-size: 11px; color: var(--muted); text-align: center; }
+
+/* ══════════════════════════════
+   RESPONSIVE
+══════════════════════════════ */
+
+/* Navbar mobile */
+@media (max-width: 768px) {
+    .navbar {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 10px 16px;
+        gap: 10px;
+    }
+    .navbar-brand {
+        margin-right: 0;
+    }
+    .navbar-links {
+        order: 3;
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    .navbar-links a {
+        font-size: 12px;
+        padding: 6px 10px;
+    }
+    .navbar-user {
+        font-size: 12px;
+    }
+    .navbar-username .navbar-role {
+        display: none;
+    }
+
+    /* Stats grid */
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    /* Two col grid */
+    .two-col-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Page header */
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    /* Table scroll */
+    .card {
+        overflow-x: auto;
+    }
+    .table {
+        min-width: 600px;
+    }
+
+    /* Container padding */
+    .container-fluid {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .stat-num {
+        font-size: 24px;
+    }
+    .page-title {
+        font-size: 18px;
+    }
+    .btn {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+}

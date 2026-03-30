@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('password', 255)->change();
+        Schema::table('stagiaires', function (Blueprint $table) {
+            $table->enum('ville', ['oujda', 'rabat', 'casablanca', 'fez'])->default('oujda')->after('etablissement');
         });
     }
 
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('password', 25)->change();
+        Schema::table('stagiaires', function (Blueprint $table) {
+            $table->dropColumn('ville');
         });
     }
 };

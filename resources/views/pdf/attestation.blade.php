@@ -146,13 +146,10 @@
       <p>Le Doyen de la Facult&eacute; des Sciences d&rsquo;Oujda, atteste par la pr&eacute;sente que&nbsp;:</p>
       <p>le stagiaire&nbsp;: <strong>{{ $stage->stagiaire->prenom }} {{ $stage->stagiaire->nom }}.</strong></p>
       <p>C.I.N&nbsp;: <strong>{{ $stage->stagiaire->cin }}</strong>,
-        {{ $stage->stagiaire->annee_etude }}
-        @switch($stage->stagiaire->niveau)
-          @case('technicien_specialise')technicien Sp&eacute;cialis&eacute;@break
-          @case('licence')Licence@break
-          @case('master')Master@break
-          @case('doctorat')Doctorat@break
-        @endswitch
+        <strong>{{ $stage->stagiaire->annee_etude }} {{ $stage->stagiaire->niveau_label }}</strong>
+en <strong>{{ $stage->stagiaire->specialite }}</strong>
+          
+        
         en {{ $stage->stagiaire->specialite }}
         &agrave; L&rsquo;{{ $stage->stagiaire->etablissement }},
         a suivi un stage de <strong>{{ $stage->duree_lettres }}</strong>

@@ -5,25 +5,24 @@
 @section('content')
 @php $st = \App\Models\Stage::$statuts[$stage->statut] @endphp
 
-<div class="page-header">
-    <div>
-        <h1 class="page-title">Stage — {{ $stage->stagiaire->prenom }} {{ $stage->stagiaire->nom }}</h1>
-        <p class="page-sub">{{ $stage->service }}</p>
-    </div>
-    <div class="action-group">
-        <a href="{{ route('stages.edit', $stage) }}" class="btn btn-ghost">✏ Modifier</a>
-        @if($stage->statut === 'termine')
-            <a href="{{ route('stages.attestation', $stage) }}" class="btn btn-gold" target="_blank">
-                📄 Générer Attestation PDF
-            </a>
-        @else
-            <span class="btn btn-gold" style="opacity:.4;cursor:not-allowed" title="Marquer le stage 'Terminé' d'abord">
-                📄 Attestation (stage non terminé)
-            </span>
-        @endif
-    </div>
+<div class="action-group mb-4 ">
+    
+    <a href="{{ route('dashboard') }}" class="btn btn-ghost btn-sm">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+    @if($stage->statut === 'terminé')
+        <a href="{{ route('stages.attestation', $stage) }}" class="btn btn-gold" target="_blank">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Générer Attestation PDF
+        </a>
+    @else
+        <button class="btn btn-gold" disabled style="opacity:.45;cursor:not-allowed">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Attestation
+            <small class="ms-1" style="font-size:11px">
+                ({{ $stage->statut === 'en_attente' ? 'En attente' : 'En cours' }})
+            </small>
+        </button>
+    @endif
 </div>
-
 <div class="two-col-grid">
 
     <div class="card">

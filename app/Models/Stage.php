@@ -1,4 +1,5 @@
 <?php
+
 // ============================================================
 // MODEL : Stage
 // app/Models/Stage.php
@@ -6,9 +7,9 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Carbon\Carbon;
 
 class Stage extends Model
 {
@@ -28,17 +29,16 @@ class Stage extends Model
     // Cast automatique : les dates sont converties en objets Carbon
     // Ce qui permet : $stage->date_debut->format('d/m/Y')
     protected $casts = [
-        'date_debut'       => 'date',
-        'date_fin'         => 'date',
+        'date_debut' => 'date',
+        'date_fin' => 'date',
         'date_attestation' => 'datetime',
     ];
 
     // Labels et couleurs des statuts
     public static array $statuts = [
         'en_attente' => ['label' => 'En attente', 'class' => 'badge-warning'],
-        'en_cours'   => ['label' => 'En cours',   'class' => 'badge-info'   ],
-        'termine'    => ['label' => 'Terminé',     'class' => 'badge-success'],
-        'annule'     => ['label' => 'Annulé',      'class' => 'badge-danger' ],
+        'en_cours' => ['label' => 'En cours',   'class' => 'badge-info'],
+        'terminé' => ['label' => 'Terminé',     'class' => 'badge-success'],
     ];
 
     // Durée en toutes lettres pour l'attestation
@@ -48,7 +48,7 @@ class Stage extends Model
         5 => 'Cinq semaines',    6 => 'Six semaines',
         7 => 'Sept semaines',    8 => 'Huit semaines',
         9 => 'Neuf semaines',   10 => 'Dix semaines',
-       11 => 'Onze semaines',   12 => 'Douze semaines',
+        11 => 'Onze semaines',   12 => 'Douze semaines',
     ];
 
     // Calcule automatiquement duree_semaines avant chaque sauvegarde
@@ -57,7 +57,7 @@ class Stage extends Model
         static::saving(function (Stage $stage) {
             if ($stage->date_debut && $stage->date_fin) {
                 $debut = Carbon::parse($stage->date_debut);
-                $fin   = Carbon::parse($stage->date_fin);
+                $fin = Carbon::parse($stage->date_fin);
                 $stage->duree_semaines = (int) ceil($debut->diffInDays($fin) / 7);
             }
         });
@@ -80,6 +80,6 @@ class Stage extends Model
     public function getDureeLettresAttribute(): string
     {
         return self::$dureeEnLettres[$this->duree_semaines]
-            ?? $this->duree_semaines . ' semaines';
+            ?? $this->duree_semaines.' semaines';
     }
 }

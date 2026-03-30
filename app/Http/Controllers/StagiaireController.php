@@ -1,4 +1,5 @@
 <?php
+
 // ============================================================
 // CONTROLLER : StagiaireController
 // app/Http/Controllers/StagiaireController.php
@@ -16,8 +17,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Stagiaire;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class StagiaireController extends Controller
@@ -25,34 +26,45 @@ class StagiaireController extends Controller
     /**
      * Liste tous les stagiaires avec pagination et recherche
      */
-    public function index(Request $request): View
+    public function index(Request $request)
     {
-        // On commence une requête sur la table stagiaires
-        $query = Stagiaire::withCount('stages'); // ajoute stages_count
+        $query = Stagiaire::with('stages');
 
-        // Si l'utilisateur a tapé dans la barre de recherche
-        if ($search = $request->get('search')) {
+        if ($request->filled('search')) {
+            $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('nom',          'like', "%{$search}%")
-                  ->orWhere('prenom',     'like', "%{$search}%")
-                  ->orWhere('cin',        'like', "%{$search}%")
-                  ->orWhere('etablissement', 'like', "%{$search}%");
+                $q->where('nom', 'like', "%$search%")
+                    ->orWhere('prenom', 'like', "%$search%")
+                    ->orWhere('cin', 'like', "%$search%")
+                    ->orWhere('etablissement', 'like', "%$search%")
+                    ->orWhere('ville', 'like', "%$search%")
+                    ->orWhere('email', 'like', "%$search%");
             });
         }
 
-        // Filtre par niveau si sélectionné
-        if ($niveau = $request->get('niveau')) {
-            $query->where('niveau', $niveau);
+        if ($request->filled('niveau')) {
+            $query->where('niveau', $request->niveau);
         }
 
-        // paginate(15) = 15 résultats par page, Laravel gère la pagination automatiquement
-        $stagiaires = $query->orderBy('nom')->paginate(15)->withQueryString();
+        $limit = $request->get('limit', 10);
+        $stagiaires = $query->latest()->paginate($limit)->withQueryString();
+        $niveaux = Stagiaire::distinct()->orderBy('niveau')->pluck('niveau')->filter();
+
+        if ($request->ajax() || $request->has('ajax')) {
+            $html = view('stagiaires._table', compact('stagiaires'))->render();
+
+            return response()->json([
+                'html' => $html,
+                'total' => $stagiaires->total(),
+                'has_more' => $stagiaires->hasMorePages(),
+                'limit' => $limit,
+            ]);
+        }
 
         return view('stagiaires.index', [
             'stagiaires' => $stagiaires,
-            'niveaux'    => Stagiaire::$niveaux,
-            'search'     => $request->get('search', ''),
-            'niveau'     => $request->get('niveau', ''),
+            'niveaux' => $niveaux,
+            'statuts' => Stagiaire::$statuts,
         ]);
     }
 
@@ -74,15 +86,17 @@ class StagiaireController extends Controller
         // validate() vérifie les données ET renvoie automatiquement
         // vers le formulaire avec les erreurs si ça ne passe pas
         $data = $request->validate([
-            'nom'           => 'required|string|max:100',
-            'prenom'        => 'required|string|max:100',
-            'cin'           => 'required|string|max:20|unique:stagiaires,cin',
-            'email'         => 'nullable|email|max:150',
-            'telephone'     => 'nullable|string|max:20',
-            'specialite'    => 'required|string|max:150',
+            'nom' => 'required|string|max:100',
+            'prenom' => 'required|string|max:100',
+            'cin' => 'required|string|max:20|unique:stagiaires,cin',
+            'email' => 'nullable|email|max:150',
+            'telephone' => 'nullable|string|max:20',
+            'specialite' => 'required|string|max:150',
             'etablissement' => 'required|string|max:200',
-            'annee_etude'   => 'required|string|max:50',
-            'niveau'        => 'required|in:technicien_specialise,licence,master,doctorat',
+            'ville' => 'required|string|max:150',
+            'annee_etude' => 'required|string|max:50',
+            'niveau' => 'required|in:technicien_specialisé,licence,master,ingénieur,doctorat',
+            'statut' => 'required|in:en_attente,accepte,refuse',
         ]);
 
         Stagiaire::create($data);
@@ -101,6 +115,7 @@ class StagiaireController extends Controller
     {
         // load() charge la relation stages (lazy eager loading)
         $stagiaire->load('stages');
+
         return view('stagiaires.show', compact('stagiaire'));
     }
 
@@ -111,33 +126,33 @@ class StagiaireController extends Controller
     {
         return view('stagiaires.edit', [
             'stagiaire' => $stagiaire,
-            'niveaux'   => Stagiaire::$niveaux,
+            'niveaux' => Stagiaire::$niveaux,
         ]);
     }
 
     /**
      * Sauvegarde la modification
      */
-    public function update(Request $request, Stagiaire $stagiaire): RedirectResponse
+    public function update(Request $request, Stagiaire $stagiaire)
     {
-        $data = $request->validate([
-            'nom'           => 'required|string|max:100',
-            'prenom'        => 'required|string|max:100',
-            // ignore_unique pour l'enregistrement en cours d'édition
-            'cin'           => "required|string|max:20|unique:stagiaires,cin,{$stagiaire->id}",
-            'email'         => 'nullable|email|max:150',
-            'telephone'     => 'nullable|string|max:20',
-            'specialite'    => 'required|string|max:150',
-            'etablissement' => 'required|string|max:200',
-            'annee_etude'   => 'required|string|max:50',
-            'niveau'        => 'required|in:technicien_specialise,licence,master,doctorat',
+        $request->validate([
+            'prenom' => 'required|max:15',
+            'nom' => 'required|max:15',
+            'cin' => 'required|max:15',
+            'niveau' => 'required',
+            'statut' => 'required',
         ]);
 
-        $stagiaire->update($data);
+        $stagiaire->update($request->only([
+            'prenom', 'nom', 'cin', 'niveau', 'statut',
+            'email', 'telephone', 'annee_etude', 'specialite', 'etablissement','ville'
+        ]));
 
-        return redirect()
-            ->route('stagiaires.show', $stagiaire)
-            ->with('success', 'Stagiaire modifié avec succès.');
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['success' => true, 'stagiaire' => $stagiaire]);
+        }
+
+        return back()->with('success', 'Stagiaire modifié.');
     }
 
     /**
@@ -150,5 +165,66 @@ class StagiaireController extends Controller
         return redirect()
             ->route('stagiaires.index')
             ->with('success', 'Stagiaire supprimé.');
+    }
+
+    // Modal Show
+    public function modal(Stagiaire $stagiaire)
+    {
+        $stagiaire->load('stages');
+        $statut_label = $stagiaire->statut === 'accepte' ? '✅ Accepté'
+            : ($stagiaire->statut === 'refuse' ? '❌ Refusé' : '⏳ En attente');
+
+        $rows = [
+            'Prénom' => $stagiaire->prenom,
+            'Nom' => $stagiaire->nom,
+            'CIN' => $stagiaire->cin,
+            'Email' => $stagiaire->email ?? '—',
+            'Téléphone' => $stagiaire->telephone ?? '—',
+            'Spécialité' => $stagiaire->specialite,
+            'Établissement' => $stagiaire->etablissement,
+            'Ville' => $stagiaire->ville ?? '—',
+            'Année' => $stagiaire->annee_etude,
+            'Niveau' => $stagiaire->niveau_label,
+            'Statut' => $statut_label,
+            'Stages' => $stagiaire->stages->count().' stage(s)',
+        ];
+
+        $html = '<div class="row g-0">';
+        foreach ($rows as $label => $value) {
+            $html .= '<div class="col-12 d-flex border-bottom py-2 px-3">
+            <span class="text-muted fw-semibold" style="inline-size:140px;min-inline-size:140px;font-size:13px">'.e($label).'</span>
+            <span style="font-size:14px">'.e($value).'</span>
+        </div>';
+        }
+        $html .= '</div>';
+
+        return response()->json([
+            'html' => $html,
+            'can_add_stage' => $stagiaire->statut === 'accepte',
+        ]);
+    }
+
+    // Modal Edit
+    public function editModal(Stagiaire $stagiaire)
+    {
+        return view('stagiaires._form_modal', compact('stagiaire'));
+    }
+
+    /**
+     * Met à jour uniquement le statut d'un stagiaire
+     */
+    public function updateStatus(Request $request, Stagiaire $stagiaire)
+    {
+        $request->validate([
+            'statut' => 'required|in:en_attente,accepte,refuse',
+        ]);
+
+        $stagiaire->update(['statut' => $request->statut]);
+
+        return response()->json([
+            'success' => true,
+            'statut' => $stagiaire->statut,
+            'message' => 'Statut mis à jour avec succès.'
+        ]);
     }
 }

@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('stagiaires', function (Blueprint $table) {
-            $table->string('annee_etude', 50)->change();
+        Schema::table('niveau_stagiaires', function (Blueprint $table) {
+            //
         });
     }
 
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('stagiaires', function (Blueprint $table) {
-            $table->date('annee_etude')->change();
+        Schema::table('niveau_stagiaires', function (Blueprint $table) {
+            //
         });
     }
 };

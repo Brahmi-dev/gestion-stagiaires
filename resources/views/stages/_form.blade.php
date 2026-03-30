@@ -1,23 +1,31 @@
-
-
+ 
 <div class="form-grid form-grid-1" style="padding:20px">
 
-    
-    <div class="field">
-        <label class="field-label">Stagiaire </label>
-        <select name="stagiaire_id" class="field-input {{ $errors->has('stagiaire_id') ? 'error' : '' }}" required>
-            <option value="">— Choisir un stagiaire —</option>
-            @foreach($stagiaires as $s)
-                <option value="{{ $s->id }}"
-                    {{ old('stagiaire_id', $stage->stagiaire_id ?? request('stagiaire_id')) == $s->id ? 'selected' : '' }}>
-                    {{ $s->prenom }} {{ $s->nom }} — {{ $s->cin }}
-                </option>
-            @endforeach
-        </select>
+    {{-- Stagiaire --}}
+    <div class="field" style="position:relative">
+        <label class="field-label">Stagiaire</label>
+        <input type="hidden" name="stagiaire_id" id="stagiaire-id"
+               value="{{ old('stagiaire_id', $stage->stagiaire_id ?? request('stagiaire_id')) }}">
+        @php
+            $s = isset($stage) && $stage->stagiaire
+                ? $stage->stagiaire
+                : \App\Models\Stagiaire::find(request('stagiaire_id'));
+        @endphp
+        @if($s)
+            <div class="field-input" style="background:#F8FAFC;cursor:default;display:flex;align-items:center;gap:12px">
+                <span style="font-weight:600;color:#1B3A6B">{{ $s->prenom }} {{ $s->nom }}</span>
+                <span style="color:#94A3B8;font-size:13px">{{ $s->cin }}</span>
+                <span style="color:#94A3B8;font-size:13px">— {{ $s->etablissement }}</span>
+            </div>
+        @else
+            <div class="field-input" style="background:#FEF2F2;color:#DC2626">
+                ⚠ Stagiaire introuvable
+            </div>
+        @endif
         @error('stagiaire_id') <span class="field-error">⚠ {{ $message }}</span> @enderror
     </div>
 
-   
+    {{-- Dates --}}
     <div class="form-grid form-grid-2">
         <div class="field">
             <label class="field-label">Date de début </label>
@@ -33,7 +41,7 @@
         </div>
     </div>
 
-    
+    {{-- Service --}}
     <div class="field">
         <label class="field-label">Service </label>
         <input type="text" name="service" class="field-input {{ $errors->has('service') ? 'error' : '' }}"
@@ -42,11 +50,12 @@
         @error('service') <span class="field-error">⚠ {{ $message }}</span> @enderror
     </div>
 
+    {{-- Département & Encadrant --}}
     <div class="form-grid form-grid-2">
         <div class="field">
             <label class="field-label">Département</label>
             <input type="text" name="departement" class="field-input"
-                   value="{{ old('departement', $stage->departement ?? '') }}" placeholder=" DSI">
+                   value="{{ old('departement', $stage->departement ?? '') }}" placeholder="DSI">
         </div>
         <div class="field">
             <label class="field-label">Encadrant</label>
@@ -55,20 +64,7 @@
         </div>
     </div>
 
-
-    <div class="field">
-        <label class="field-label">Statut </label>
-        <select name="statut" class="field-input" required>
-            @foreach($statuts as $val => $info)
-                <option value="{{ $val }}"
-                    {{ old('statut', $stage->statut ?? 'en_attente') === $val ? 'selected' : '' }}>
-                    {{ $info['label'] }}
-                </option>
-            @endforeach
-        </select>
-    </div>
-
-   
+    {{-- Observations --}}
     <div class="field">
         <label class="field-label">Observations</label>
         <textarea name="observations" class="field-input" rows="3"
